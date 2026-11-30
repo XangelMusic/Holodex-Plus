@@ -37,10 +37,7 @@ import outlineRaw from "@assets/img/outline.svg?raw";
   // --- Button Interaction Handlers ---
   function ytButton_Click() {
     syncPageContext();
-    const response = runtime.sendMessage({
-      pageUrl,
-      greeting: "ytButton_Click",
-    });
+    const response = runtime.sendMessage({ greeting: "openHolodex", pageUrl });
     console.debug("[Holodex+] yt button clicked:", response);
   }
 

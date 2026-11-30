@@ -134,8 +134,8 @@ action.onClicked.addListener(async (tab) => {
 });
 
 runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.greeting === "ytButton_Click" && request.pageUrl && sender.tab) {
-    openHolodexUrl(request.pageUrl, sender.tab);
+  if (request.greeting === "openHolodex" && request.pageUrl && sender.tab) {
+    openHolodexUrl(request.pageUrl, sender.tab, Boolean(request.isMultiview));
     sendResponse();
   }
 });
