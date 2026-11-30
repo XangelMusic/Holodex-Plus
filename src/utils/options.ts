@@ -7,6 +7,7 @@ const schema = {
   openHolodexInNewTab: true,
   holodexButtonInYoutube: true,
   holodexInContextMenu: true,
+  holodexInYoutubeMenu: false,
 };
 type Schema = typeof schema;
 const descriptions: Partial<Record<keyof Schema, { name: string, description: string }>> = {
@@ -25,6 +26,10 @@ const descriptions: Partial<Record<keyof Schema, { name: string, description: st
   holodexInContextMenu: {
     name: "Holodex in Context Menu",
     description: "Add 'Open in Holodex' and 'Open in Multiview' options to the context menu on YouTube pages.",
+  },
+  holodexInYoutubeMenu: {
+    name: "Holodex in YouTube video card menu",
+    description: "Add 'Open in Holodex' and 'Open in Multiview' options to the three-dots menu on YouTube video cards.",
   },
 };
 
