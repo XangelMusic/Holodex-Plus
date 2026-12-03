@@ -2,6 +2,7 @@ import { Options, loadSVGElement } from "@utils";
 import { runtime } from "webextension-polyfill";
 import logoRaw from "@assets/img/logo.svg?raw";
 import outlineRaw from "@assets/img/outline.svg?raw";
+import multiviewRaw from "@assets/img/multiview.svg?raw";
 
 // Injects an "Open in Holodex" button into YouTube Watch and Shorts pages
 (async () => {
@@ -10,6 +11,7 @@ import outlineRaw from "@assets/img/outline.svg?raw";
   // --- Constants, Assets & Selectors ---
   const logo = loadSVGElement(logoRaw);
   const outline = loadSVGElement(outlineRaw);
+  const multiview = loadSVGElement(multiviewRaw);
 
   // Nudge icon horizontally to visually center inside YouTube's circular button container
   [logo, outline].forEach((element) => {
@@ -35,28 +37,25 @@ import outlineRaw from "@assets/img/outline.svg?raw";
   let isInjecting = false;
 
   // --- Button Interaction Handlers ---
-  function ytButton_Click() {
+  function holodexBtn_Click(isMultiview = false) {
     syncPageContext();
-    const response = runtime.sendMessage({ greeting: "openHolodex", pageUrl });
-    console.debug("[Holodex+] yt button clicked:", response);
+    runtime.sendMessage({ greeting: "openHolodex", pageUrl, isMultiview });
   }
 
-  function ytButton_MouseEnter(evt: Event) {
-    clearTimeout(tooltipTimer);
+  function setHolodexLogoActive(active: boolean) {
+    const svg = document.querySelector("#holodex-button button svg");
+    if (svg) svg.outerHTML = (active ? logo : outline).outerHTML;
+  }
 
-    const container = evt.currentTarget as HTMLElement | null;
-    const ytLogo = container?.querySelector("svg");
-    if (!ytLogo) return;
-    ytLogo.outerHTML = logo.outerHTML;
+  function holodexBtn_MouseEnter(evt: Event, isMultiview = false) {
+    clearTimeout(tooltipTimer);
+    const btn = evt.currentTarget as HTMLElement;
 
     const ytPopover = document.getElementById("holodex-tooltip");
     if (!ytPopover) return;
 
-    const ytButton = container?.querySelector("button");
-    if (!ytButton) return;
-
     // Position custom popover centered below the button using YouTube's native tooltip classes
-    const rect = ytButton.getBoundingClientRect();
+    const rect = btn.getBoundingClientRect();
     const leftSide = rect.x + (rect.width - 60) / 2 + window.scrollX;
     const topSide = rect.y + rect.height + 16 + window.scrollY;
 
@@ -64,21 +63,15 @@ import outlineRaw from "@assets/img/outline.svg?raw";
     ytPopover.style.inset = `${topSide}px auto auto ${leftSide}px`;
     ytPopover.style.boxSizing = "content-box";
     ytPopover.style.display = "block";
-    ytPopover.textContent = "Holodex";
+    ytPopover.textContent = isMultiview ? "Multiview" : "Holodex";
 
     tooltipTimer = setTimeout(() => {
       ytPopover.classList.remove(":popover-open");
     }, 100);
   }
 
-  function ytButton_MouseLeave(evt: Event) {
+  function holodexBtn_MouseLeave() {
     clearTimeout(tooltipTimer);
-
-    const container = evt.currentTarget as HTMLElement | null;
-    const ytLogo = container?.querySelector("svg");
-    if (!ytLogo) return;
-    ytLogo.outerHTML = outline.outerHTML;
-
     const ytPopover = document.getElementById("holodex-tooltip");
     if (!ytPopover) return;
 
@@ -98,37 +91,71 @@ import outlineRaw from "@assets/img/outline.svg?raw";
 
   // --- DOM Builders & Renderers ---
   async function createButton(target: Element) {
-    const reference = Array.from(target.querySelectorAll<HTMLElement>("button-view-model")).at(-1);
+    const reference = Array.from(target.querySelectorAll<HTMLElement>("button-view-model"))
+      .filter((el) => el.querySelector("svg")).at(-1);
     if (!reference) return;
 
     // Preserve spacing when YouTube wraps action buttons in a spaced parent container
     const parent = reference.parentElement;
     const hasParentMargin = parent ? parseFloat(window.getComputedStyle(parent).marginLeft) > 0 : false;
+    const likeDislike = target.querySelector("segmented-like-dislike-button-view-model") as HTMLElement;
 
-    const nodeToClone = hasParentMargin && parent ? parent : reference;
-    const container = nodeToClone.cloneNode(true) as HTMLElement;
+    const container = hasParentMargin && parent && likeDislike
+      ? (() => {
+        const node = document.createElement("segmented-holodex-button-view-model");
+        for (const attr of Array.from(likeDislike.attributes))
+          if (attr.name !== "id") node.setAttribute(attr.name, attr.value);
+
+        node.append(likeDislike.firstChild?.cloneNode(true) as HTMLElement);
+        node.style.marginLeft = window.getComputedStyle(parent).marginLeft
+
+        const nodeParent = node.querySelector("like-button-view-model")?.parentElement;
+        if (nodeParent) nodeParent.replaceChildren(reference.cloneNode(true) as HTMLButtonElement)
+
+        return node;
+      })()
+      : reference.cloneNode(true) as HTMLElement;
 
     container.id = "holodex-button";
     container.removeAttribute("hidden");
-    container.addEventListener("click", ytButton_Click);
-    container.addEventListener("focus", ytButton_MouseEnter);
-    container.addEventListener("blur", ytButton_MouseLeave);
-    container.addEventListener("mouseenter", ytButton_MouseEnter);
-    container.addEventListener("mouseleave", ytButton_MouseLeave);
+    container.addEventListener("mouseenter", () => setHolodexLogoActive(true));
+    container.addEventListener("mouseleave", () => setHolodexLogoActive(false));
 
-    const ytButton = container.querySelector("button");
-    if (!ytButton) return;
-    ytButton.classList.add("yt-watch-holodex-btn");
-    ytButton.setAttribute("aria-label", "Open in Holodex");
+    const holodexBtn = container.querySelector("button");
+    if (!holodexBtn) return;
+    setupActionBtn(holodexBtn, false);
 
-    const label = ytButton.nextSibling;
+    const label = holodexBtn.nextSibling;
     if (label) label.textContent = "Holodex";
 
-    const holodexIcon = ytButton.querySelector("svg");
-    if (!holodexIcon) return;
-    holodexIcon.outerHTML = outline.outerHTML;
-
+    if (pageType === "watch") {
+      const multiviewNode = reference.cloneNode(true) as HTMLElement;
+      const multiviewBtn = multiviewNode.querySelector("button");
+      if (multiviewBtn) {
+        setupActionBtn(multiviewBtn, true);
+        container.querySelector("button-view-model")?.parentElement?.append(multiviewNode);
+      }
+    }
     return container;
+  }
+
+  function setupActionBtn(btn: HTMLButtonElement, isMultiview = false) {
+    btn.lastChild?.remove();
+    btn.setAttribute("aria-label", isMultiview ? "Open in Multiview" : "Open in Holodex");
+
+    if (pageType === "watch") {
+      btn.classList.add(isMultiview ? "ytSpecButtonShapeNextSegmentedEnd" : "ytSpecButtonShapeNextSegmentedStart");
+      btn.classList.remove("ytSpecButtonShapeNextIconButton");
+    }
+
+    const svg = btn.querySelector("svg");
+    if (svg) svg.outerHTML = (isMultiview ? multiview : outline).outerHTML;
+
+    btn.addEventListener("click", () => holodexBtn_Click(isMultiview));
+    btn.addEventListener("focus", (evt) => holodexBtn_MouseEnter(evt, isMultiview));
+    btn.addEventListener("blur", holodexBtn_MouseLeave);
+    btn.addEventListener("mouseenter", (evt) => holodexBtn_MouseEnter(evt, isMultiview));
+    btn.addEventListener("mouseleave", holodexBtn_MouseLeave);
   }
 
   const render = {
@@ -192,7 +219,7 @@ import outlineRaw from "@assets/img/outline.svg?raw";
       if (ytdApp.querySelector(selectors.holodexButton())) return;
 
       const candidates = Array.from(ytdApp.querySelectorAll(selectors.actionBar()));
-      const target = candidates.find((el) => el.querySelector("button-view-model"));
+      const target = candidates.find((el) => el.querySelector("button-view-model svg"));
       if (!target) return;
 
       await render.button(target);
