@@ -128,7 +128,7 @@ export function waitForDOMPredicate<T>(
       setTimeout(() => {
         observer.disconnect();
         reject(
-          new Error(`waitForDOMPredicate timed out after ${ timeout } msecs`),
+          new Error(`waitForDOMPredicate timed out after ${timeout} msecs`),
         );
       }, timeout);
     }
@@ -145,6 +145,23 @@ export function waitForElementId(id: string, options?: WaitForOptions) {
   return waitForDOMPredicate<Element>(
     () => document.getElementById(id),
     options,
+  );
+}
+
+/**
+ * Finds the first element matching `targetSelector` inside `root`
+ * that contains all `requiredSelectors` descendants.
+ */
+export function findReadyTarget(
+  root: ParentNode,
+  targetSelector: string,
+  requiredSelectors: string[],
+): Element | null {
+  const candidates = Array.from(root.querySelectorAll(targetSelector));
+  return (
+    candidates.find((el) =>
+      requiredSelectors.every((selector) => el.querySelector(selector) !== null),
+    ) ?? null
   );
 }
 
