@@ -1,33 +1,36 @@
-name: Build and Zip Chrome Extension
+name: Build Extension
 
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 
 jobs:
   build:
-    name: Build
+    name: Build Chrome & Firefox
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
- 
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18
-          cache: 'yarn'
- 
-      - name: Install dependencies
-        run: yarn
- 
-      - name: Build Chrome
-        run: yarn build:chrome
 
-      - name: Upload Chrome extension artifacts
-        uses: actions/upload-artifact@v3
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
         with:
-          name: vite-web-extension-chrome
+          node-version: 22
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build Chrome & Firefox
+        run: yarn build
+
+      - name: Upload Chrome extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: holodex-plus-chrome
           path: dist_chrome
+
+      - name: Upload Firefox extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: holodex-plus-firefox
+          path: dist_firefox
