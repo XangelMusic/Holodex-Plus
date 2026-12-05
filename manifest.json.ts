@@ -1,4 +1,4 @@
-import type {ManifestV3Export} from "@crxjs/vite-plugin";
+import type { ManifestV3Export } from "@crxjs/vite-plugin";
 
 const manifest = {
   manifest_version: 3,
