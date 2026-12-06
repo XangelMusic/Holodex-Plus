@@ -10,14 +10,18 @@ const schema = {
   holodexInYoutubeMenu: false,
 };
 type Schema = typeof schema;
-const descriptions: Partial<Record<keyof Schema, { name: string, description: string }>> = {
+const descriptions: Partial<
+  Record<keyof Schema, { name: string; description: string }>
+> = {
   remoteYoutubeLikeButton: {
     name: "Like Button on Holodex",
-    description: "Add a 'Like on YouTube' button to Holodex videos - clicking it will open YouTube in a new tab.",
+    description:
+      "Add a 'Like on YouTube' button to Holodex videos - clicking it will open YouTube in a new tab.",
   },
   openHolodexInNewTab: {
     name: "Open in New Tab",
-    description: "When clicking the extension icon, open Holodex in a new tab instead of the current one.",
+    description:
+      "When clicking the extension icon, open Holodex in a new tab instead of the current one.",
   },
   holodexButtonInYoutube: {
     name: "Holodex Button on YouTube",
@@ -25,11 +29,13 @@ const descriptions: Partial<Record<keyof Schema, { name: string, description: st
   },
   holodexInContextMenu: {
     name: "Holodex in Context Menu",
-    description: "Add 'Open in Holodex' and 'Open in Multiview' options to the context menu on YouTube pages.",
+    description:
+      "Add 'Open in Holodex' and 'Open in Multiview' options to the context menu on YouTube pages.",
   },
   holodexInYoutubeMenu: {
     name: "Holodex in YouTube video card menu",
-    description: "Add 'Open in Holodex' and 'Open in Multiview' options to the three-dots menu on YouTube video cards.",
+    description:
+      "Add 'Open in Holodex' and 'Open in Multiview' options to the three-dots menu on YouTube video cards.",
   },
 };
 
@@ -48,7 +54,9 @@ export const Options = {
   async get<K extends keyof Schema>(key: K): Promise<Schema[K]> {
     const result = await storage.local.get(key);
     if (result[key] === undefined) {
-      console.warn(`Option "${key}" not found in storage, returning default value.`);
+      console.warn(
+        `Option "${key}" not found in storage, returning default value.`
+      );
       return schema[key];
     }
     return result[key] as Schema[K];
@@ -65,8 +73,13 @@ export const Options = {
   },
 
   /** Listen for changes to a specific option */
-  onChange<K extends keyof Schema>(key: K, callback: (newValue: Schema[K], oldValue?: Schema[K]) => void): () => void {
-    type OnChangedListener = Parameters<typeof storage.onChanged.addListener>[0];
+  onChange<K extends keyof Schema>(
+    key: K,
+    callback: (newValue: Schema[K], oldValue?: Schema[K]) => void
+  ): () => void {
+    type OnChangedListener = Parameters<
+      typeof storage.onChanged.addListener
+    >[0];
 
     const listener: OnChangedListener = (changes, areaName) => {
       if (areaName !== "local" || !(key in changes)) return;

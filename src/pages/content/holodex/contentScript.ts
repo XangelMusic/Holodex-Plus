@@ -10,7 +10,7 @@ inject(injectPath);
 
 function syncLikeButtonVisibility() {
   const thumbPaths = document.querySelectorAll<SVGPathElement>(
-    `button.v-btn svg path[d^="${THUMB_UP_PATH_PREFIX}"]`,
+    `button.v-btn svg path[d^="${THUMB_UP_PATH_PREFIX}"]`
   );
 
   thumbPaths.forEach((path) => {
@@ -45,5 +45,8 @@ const observer = new MutationObserver(() => {
 });
 
 if (document.documentElement) {
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
 }

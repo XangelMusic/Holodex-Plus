@@ -36,28 +36,28 @@ const manifest = {
   ],
   content_scripts: [
     {
-      matches: [ "*://*.holodex.net/*" ],
-      js: [ "src/pages/content/holodex/contentScript.ts" ],
+      matches: ["*://*.holodex.net/*"],
+      js: ["src/pages/content/holodex/contentScript.ts"],
       all_frames: true,
       run_at: "document_start",
     },
     {
-      matches: [ "*://*.youtube.com/live_chat*" ],
-      js: [ "src/pages/content/yt-chat/contentScript.ts" ],
+      matches: ["*://*.youtube.com/live_chat*"],
+      js: ["src/pages/content/yt-chat/contentScript.ts"],
       all_frames: true,
       run_at: "document_end",
     },
     {
-      matches: [ "*://*.youtube.com/*" ],
-      js: [ "src/pages/content/yt-menu/contentScript.ts", "src/pages/content/yt-watch/contentScript.ts" ],
+      matches: ["*://*.youtube.com/*"],
+      js: ["src/pages/content/yt-menu/contentScript.ts", "src/pages/content/yt-watch/contentScript.ts"],
       all_frames: true,
-      run_at: "document_start",
+      run_at: "document_end",
     },
     {
-      matches: [ "*://*.youtube.com/embed/*" ],
-      js: [ "src/pages/content/yt-player/contentScript.ts" ],
+      matches: ["*://*.youtube.com/embed/*"],
+      js: ["src/pages/content/yt-player/contentScript.ts"],
       all_frames: true,
-      run_at: "document_start",
+      run_at: "document_end",
     },
   ],
   // "devtools_page": "src/pages/devtools/index.html",
@@ -68,7 +68,7 @@ const manifest = {
     gecko: {
       id: "{7ff078b3-b3e9-44df-a646-45c702b2e17c}",
       data_collection_permissions: {
-        required: [ "none" ],
+        required: ["none"],
       },
     },
   },
