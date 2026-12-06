@@ -17,14 +17,14 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
   const SHARE_SVG_PREFIXES = ["M10 3.158V7.51c", "M15 5.63", "M14 9V5"];
 
   const videoCardSelectors = [
-    "ytd-rich-item-renderer",          // Homepage & Subscriptions grid
-    "ytd-video-renderer",              // Search results
-    "ytd-compact-video-renderer",      // Watch page sidebar recommendations
-    "ytd-grid-video-renderer",         // Legacy channel/playlist grids
-    "yt-lockup-view-model",            // Newer YouTube ViewModel video cards
-    "ytm-shorts-lockup-view-model",    // Newer Shorts shelf cards
+    "ytd-rich-item-renderer", // Homepage & Subscriptions grid
+    "ytd-video-renderer", // Search results
+    "ytd-compact-video-renderer", // Watch page sidebar recommendations
+    "ytd-grid-video-renderer", // Legacy channel/playlist grids
+    "yt-lockup-view-model", // Newer YouTube ViewModel video cards
+    "ytm-shorts-lockup-view-model", // Newer Shorts shelf cards
     "ytm-shorts-lockup-view-model-v2", // Shorts shelf cards v2
-    "ytd-reel-item-renderer",          // Legacy Shorts shelf cards
+    "ytd-reel-item-renderer", // Legacy Shorts shelf cards
   ].join(", ");
 
   // --- Mutable State ---
@@ -34,7 +34,11 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
   // --- Helper Functions ---
   function closeYouTubeMenu() {
     document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true })
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+      })
     );
   }
 
@@ -50,7 +54,12 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
     }
   }
 
-  function createMenuItem(templateItem: Element, label: string, icon: HTMLElement, isMultiview: boolean): HTMLElement {
+  function createMenuItem(
+    templateItem: Element,
+    label: string,
+    icon: HTMLElement,
+    isMultiview: boolean
+  ): HTMLElement {
     const item = templateItem.cloneNode(true) as HTMLElement;
     item.classList.add(MENU_ITEM_CLASS);
 
@@ -64,20 +73,28 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
       iconContainer.appendChild(icon.cloneNode(true));
     }
 
-    item.addEventListener("click", (evt) => {
+    item.addEventListener(
+      "click",
+      (evt) => {
         evt.preventDefault();
         evt.stopPropagation();
         if (!activeVideoUrl) return;
 
-        runtime.sendMessage({ greeting: "openHolodex", pageUrl: activeVideoUrl, isMultiview });
+        runtime.sendMessage({
+          greeting: "openHolodex",
+          pageUrl: activeVideoUrl,
+          isMultiview,
+        });
         closeYouTubeMenu();
-      }, true
+      },
+      true
     );
 
     item.addEventListener("mouseenter", () => {
       item.classList.add("iron-selected");
       item.setAttribute("focused", "");
-      item.style.backgroundColor = "var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.1))";
+      item.style.backgroundColor =
+        "var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.1))";
     });
 
     item.addEventListener("mouseleave", () => {
@@ -96,7 +113,9 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
     const popup = document.querySelector(
       "ytd-popup-container ytd-menu-popup-renderer, ytd-popup-container tp-yt-iron-dropdown"
     );
-    const listbox = popup?.querySelector("tp-yt-paper-listbox, yt-list-view-model");
+    const listbox = popup?.querySelector(
+      "tp-yt-paper-listbox, yt-list-view-model"
+    );
     if (!listbox) return;
 
     const menuItems = Array.from(
@@ -117,15 +136,26 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
 
     // Exit early if both items are already in their final target position (prevents observer loops)
     if (existingItems.length === 2) {
-      if (hasShare && shareItem!.nextElementSibling === existingItems[0]) return;
+      if (hasShare && shareItem!.nextElementSibling === existingItems[0])
+        return;
       if (!hasShare && listbox.lastElementChild === existingItems[1]) return;
     }
 
     // Clear any temporary/misplaced items and insert cleanly in the right spot
     existingItems.forEach((el) => el.remove());
 
-    const holodexItem = createMenuItem(templateItem, "Open in Holodex", outlineIcon, false);
-    const multiviewItem = createMenuItem(templateItem, "Open in Multiview", multiviewIcon, true);
+    const holodexItem = createMenuItem(
+      templateItem,
+      "Open in Holodex",
+      outlineIcon,
+      false
+    );
+    const multiviewItem = createMenuItem(
+      templateItem,
+      "Open in Multiview",
+      multiviewIcon,
+      true
+    );
 
     if (hasShare) {
       shareItem!.after(holodexItem, multiviewItem);
@@ -157,7 +187,9 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
   // --- Initialization & Event Listeners ---
   startPopupObserver();
 
-  document.addEventListener("click", (evt) => {
+  document.addEventListener(
+    "click",
+    (evt) => {
       if (!isEnabled) return;
       const target = evt.target as Element | null;
       if (!target) return;
@@ -172,7 +204,9 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
       if (!card) {
         // Clicked outside a video card (or a non-video menu) — clear stale URL & items
         activeVideoUrl = "";
-        document.querySelectorAll(`.${MENU_ITEM_CLASS}`).forEach((el) => el.remove());
+        document
+          .querySelectorAll(`.${MENU_ITEM_CLASS}`)
+          .forEach((el) => el.remove());
         return;
       }
 
@@ -180,13 +214,16 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
         'a[href*="/watch?v="], a[href*="/shorts/"]'
       );
       activeVideoUrl = link?.href ?? "";
-    }, true
+    },
+    true
   );
 
   Options.onChange("holodexInYoutubeMenu", (newValue) => {
     isEnabled = newValue;
     if (!newValue) {
-      document.querySelectorAll(`.${MENU_ITEM_CLASS}`).forEach((el) => el.remove());
+      document
+        .querySelectorAll(`.${MENU_ITEM_CLASS}`)
+        .forEach((el) => el.remove());
     }
   });
 })();

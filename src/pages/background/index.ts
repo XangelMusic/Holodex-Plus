@@ -5,6 +5,7 @@ import {
   DeclarativeNetRequest,
   declarativeNetRequest,
   runtime,
+  type Runtime,
 } from "webextension-polyfill";
 
 console.log("[Holodex+] background script loaded");
@@ -29,28 +30,28 @@ async function syncContextMenus(enabled: boolean) {
   contextMenus.create({
     id: "openLinkHolodex",
     title: "Open in Holodex",
-    contexts: [ "link" ],
-    targetUrlPatterns: [ ...ytVideoPages, ...ytChannelPages ],
+    contexts: ["link"],
+    targetUrlPatterns: [...ytVideoPages, ...ytChannelPages],
   });
 
   contextMenus.create({
     id: "openLinkMultiview",
     title: "Open in &Multiview",
-    contexts: [ "link" ],
+    contexts: ["link"],
     targetUrlPatterns: ytVideoPages,
   });
 
   contextMenus.create({
     id: "openPageHolodex",
     title: "Open in Holodex",
-    contexts: [ "page" ],
-    documentUrlPatterns: [ ...ytVideoPages, ...ytChannelPages ],
+    contexts: ["page"],
+    documentUrlPatterns: [...ytVideoPages, ...ytChannelPages],
   });
 
   contextMenus.create({
     id: "openPageMultiview",
     title: "Open in &Multiview",
-    contexts: [ "page" ],
+    contexts: ["page"],
     documentUrlPatterns: ytVideoPages,
   });
 }
@@ -72,8 +73,8 @@ runtime.onInstalled.addListener(async () => {
         ],
       },
       condition: {
-        initiatorDomains: [ "youtube.com" ],
-        resourceTypes: [ "sub_frame", "main_frame" ],
+        initiatorDomains: ["youtube.com"],
+        resourceTypes: ["sub_frame", "main_frame"],
       },
     },
     {
@@ -91,14 +92,14 @@ runtime.onInstalled.addListener(async () => {
       },
       condition: {
         urlFilter: "https://www.youtube.com/youtubei/v1/like/*",
-        resourceTypes: [ "xmlhttprequest" ],
+        resourceTypes: ["xmlhttprequest"],
       },
     },
   ] satisfies DeclarativeNetRequest.Rule[];
 
   // Clear existing rules and add the new rule
-  declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: [ 1, 2 ],
+  void declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [1, 2],
     addRules: rules,
   });
 
@@ -113,7 +114,7 @@ runtime.onStartup.addListener(async () => {
 
 // React immediately when the user toggles the checkbox in Options
 Options.onChange("holodexInContextMenu", (newValue) => {
-  syncContextMenus(Boolean(newValue));
+  void syncContextMenus(Boolean(newValue));
 });
 
 // --- Action, Context Menu & Message Handlers ---
@@ -127,15 +128,37 @@ contextMenus.onClicked.addListener(async (info, tab) => {
   await openHolodexUrl(linkUrl, tab, isMultiview);
 });
 
-
 action.onClicked.addListener(async (tab) => {
   if (!tab.id || !tab.url) return;
   await openHolodexUrl(tab.url, tab);
 });
 
-runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.greeting === "openHolodex" && request.pageUrl && sender.tab) {
-    openHolodexUrl(request.pageUrl, sender.tab, Boolean(request.isMultiview));
-    sendResponse();
+interface OpenHolodexMessage {
+  greeting: "openHolodex";
+  pageUrl: string;
+  isMultiview?: boolean;
+}
+
+function isOpenHolodexMessage(msg: unknown): msg is OpenHolodexMessage {
+  return (
+    typeof msg === "object" &&
+    msg !== null &&
+    "greeting" in msg &&
+    msg.greeting === "openHolodex" &&
+    "pageUrl" in msg &&
+    typeof msg.pageUrl === "string"
+  );
+}
+
+runtime.onMessage.addListener(
+  (request: unknown, sender: Runtime.MessageSender) => {
+    if (isOpenHolodexMessage(request) && sender.tab) {
+      return openHolodexUrl(
+        request.pageUrl,
+        sender.tab,
+        Boolean(request.isMultiview)
+      );
+    }
+    return undefined;
   }
-});
+);
