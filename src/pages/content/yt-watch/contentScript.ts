@@ -25,14 +25,14 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
     tooltip: "yt-tooltip",
     tooltipID: "#holodex-tooltip",
     segmented: "segmented-like-dislike-button-view-model",
-    ytBtn: "yt-button-view-model",
+    btnSvg: "button-view-model svg",
     likeBtnSvg: "like-button-view-model svg",
     dislikeBtnSvg: "dislike-button-view-model svg",
     actionBar: () => (pageType === "shorts" ? selectors.shorts : selectors.watch),
     holodexButton: () => `${selectors.actionBar()} ${selectors.buttonID}`,
     required: () => pageType === "shorts"
-      ? [ selectors.ytBtn ] : [
-        selectors.ytBtn,
+      ? [ selectors.btnSvg ] : [
+        selectors.btnSvg,
         [ selectors.segmented, selectors.likeBtnSvg ].join(" "),
         [ selectors.segmented, selectors.dislikeBtnSvg ].join(" "),
       ],
