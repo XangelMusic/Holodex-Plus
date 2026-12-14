@@ -19,7 +19,7 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
   });
 
   const selectors = {
-    shorts: "ytd-reel-video-renderer reel-action-bar-view-model",
+    shorts: "reel-action-bar-view-model",
     watch: "#actions #top-level-buttons-computed",
     buttonID: "#holodex-button",
     tooltip: "yt-tooltip",
@@ -29,16 +29,16 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
     likeBtnSvg: "like-button-view-model svg",
     dislikeBtnSvg: "dislike-button-view-model svg",
     actionBar: () =>
-      pageType === "shorts" ? selectors.shorts : selectors.watch,
+      pageType === "watch" ? selectors.watch : selectors.shorts,
     holodexButton: () => `${selectors.actionBar()} ${selectors.buttonID}`,
     required: () =>
-      pageType === "shorts"
-        ? [selectors.btnSvg]
-        : [
+      pageType === "watch"
+        ? [
             selectors.btnSvg,
             [selectors.segmented, selectors.likeBtnSvg].join(" "),
             [selectors.segmented, selectors.dislikeBtnSvg].join(" "),
-          ],
+          ]
+        : [selectors.btnSvg],
   };
 
   // --- Mutable State ---
@@ -232,10 +232,10 @@ import multiviewRaw from "@assets/img/multiview.svg?raw";
       const container = await createButton(target);
       if (!container) return;
 
-      if (pageType === "shorts") {
-        target.insertBefore(container, target.firstChild);
-      } else {
+      if (pageType === "watch") {
         target.querySelector("yt-button-view-model")?.after(container);
+      } else {
+        target.insertBefore(container, target.firstChild);
       }
 
       console.debug(
