@@ -3,7 +3,7 @@ import injectPath from "./inject?script&module";
 import { ProtoframePubsub } from "protoframe";
 import { tlsyncProtocol } from "./tlsyncProtocol";
 
-inject(injectPath);
+void inject(injectPath);
 
 // chrome.scripting.executeScript({
 //   target: { tabId: currentTabId },
